@@ -1,0 +1,287 @@
+
+<!DOCTYPE html>
+<html lang="sq">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#182b3a">
+<title>My Fitness Journey</title>
+
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f5f4ef;color:#263640;font-family:Arial,sans-serif}
+header{background:#182b3a;color:white;padding:28px 20px;border-radius:0 0 25px 25px}
+header h1{margin:12px 0 5px;font-size:27px}
+header p{font-size:13px;color:#cbd5da}
+main{max-width:700px;margin:auto;padding:16px}
+.panel{background:white;padding:17px;border-radius:17px;margin-bottom:15px}
+.stats{display:flex;justify-content:space-around;text-align:center}
+.stats strong{display:block;font-size:23px}
+.stats small{color:#77858b}
+.progress{height:9px;background:#e5e9e6;border-radius:10px;margin-top:15px}
+.progress div{height:100%;background:#5e9d91;border-radius:10px;width:0}
+h2{font-size:19px}
+.categories{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.category{background:white;border:1px solid #e4e7e4;border-radius:15px;padding:17px;text-align:left}
+.category span{font-size:25px}
+.category strong{display:block;margin:9px 0 5px}
+.category small{color:#77858b}
+.exercise{background:white;border-radius:14px;padding:15px;margin:10px 0}
+.exercise h3{font-size:15px;margin:0}
+.exercise p{font-size:13px;color:#66747b;line-height:1.5}
+.actions{display:flex;gap:7px;flex-wrap:wrap}
+button,a{cursor:pointer}
+.actions button,.actions a,.back{border:0;border-radius:9px;padding:10px;font-size:12px;text-decoration:none}
+.done{background:#e0f0e7;color:#276849}
+.skip{background:#f7e8e4;color:#985142}
+.video{background:#e8eef3;color:#294b61}
+.status{font-size:11px;color:#718087;margin-top:10px}
+.back{background:#e5ece8;margin-bottom:10px}
+input,textarea{width:100%;padding:12px;border:1px solid #ddd;border-radius:10px;font:inherit}
+footer{position:fixed;bottom:0;background:white;width:100%;padding:12px;text-align:center;border-top:1px solid #ddd}
+footer button{background:#182b3a;color:white;border:0;padding:13px 25px;border-radius:12px}
+.hidden{display:none}
+.note{font-size:12px;line-height:1.6;color:#66747b}
+@media(max-width:380px){.categories{grid-template-columns:1fr}}
+</style>
+</head>
+
+<body>
+
+<header>
+<div>MY PERSONAL WELLNESS</div>
+<h1>My Fitness Journey ♡</h1>
+<p>Hap pas hapi. Me kujdes dhe vazhdimësi.</p>
+</header>
+
+<main>
+
+<section id="home">
+<div class="panel">
+<div class="stats">
+<div><strong id="completed">0</strong><small>Të përfunduara</small></div>
+<div><strong>125</strong><small>Ushtrime</small></div>
+<div><strong id="percentage">0%</strong><small>Progresi</small></div>
+</div>
+<div class="progress"><div id="progressBar"></div></div>
+</div>
+
+<h2>Kategoritë e mia</h2>
+<div class="categories" id="categories"></div>
+
+<div class="panel note">
+<strong>Kujdes:</strong> Ushtrimet janë të përgjithshme. Për skoliozën, programi duhet përshtatur nga fizioterapisti. Ndalo nëse ndien dhimbje të mprehtë, mpirje ose marramendje. Rrite ngarkesën gradualisht.
+</div>
+</section>
+
+<section id="details" class="hidden">
+<button class="back" onclick="goHome()">← Kthehu</button>
+<h2 id="categoryTitle"></h2>
+<input id="search" placeholder="Kërko ushtrim..." oninput="renderExercises()">
+<div id="exerciseList"></div>
+</section>
+
+<section id="statistics" class="hidden">
+<button class="back" onclick="goHome()">← Kthehu</button>
+<h2>Progresi im</h2>
+<div class="panel">
+<p>Ushtrime të përfunduara: <strong id="statDone">0</strong></p>
+<p>Nuk kam mundur t'i përfundoj: <strong id="statSkip">0</strong></p>
+</div>
+<h2>Shënimet e mia</h2>
+<textarea id="notes" rows="6" placeholder="Si u ndjeva sot?"></textarea>
+<button class="back" onclick="saveNotes()">Ruaj shënimet</button>
+</section>
+
+</main>
+
+<footer>
+<button onclick="showStats()">Progresi im</button>
+</footer>
+
+<script>
+
+const categories = {
+daily:{
+name:"Ushtrime ditore",icon:"☀️",
+items:[
+"Ecje në vend","Rrotullime të shpatullave","Rrotullime të kyçeve",
+"Ngritje në majë të gishtave","Ulja-ngritje nga karrigia",
+"Hapa anash","Frymëmarrje diafragmatike","Shtrirje e pulpës",
+"Shtrirje e kraharorit","Ngritje gjuri ulur","Hapje-mbyllje e duarve",
+"Rrotullime të krahëve","Ngritje anësore e këmbës",
+"Shtrirje e qafës","Ecje e qetë","Rrëshqitje e thembrës",
+"Shtrirje e kofshës së pasme","Përkulje e bërrylave",
+"Shtrirje e ijeve","Ushtrime të kyçeve",
+"Shtrëngim i shpatullave","Ngritje të kontrolluara të gjurit",
+"Shtrirje e shpinës","Relaksim i këmbëve","Frymëmarrje dhe relaksim"
+]},
+scoliosis:{
+name:"Skolioza",icon:"🌿",
+items:[
+"Frymëmarrje në brinjë","Shtrirje mace-deve",
+"Bird-dog i modifikuar","Pelvic tilts","Rrëshqitje e thembrës",
+"Shtrëngim i butë i barkut","Ngritje e krahëve shtrirë",
+"Shtrirje e kraharorit","Shtrirje e pulpës",
+"Rrotullime të shpatullave","Shtrirje anësore e lehtë",
+"Ushtrim i urës – vetëm nëse tolerohet",
+"Ngritje gjuri ulur","Shtrirje e kofshës së pasme",
+"Pozicioni i relaksimit","Rrëshqitje e krahut në mur",
+"Shtrëngim i teheve të shpatullave",
+"Përkulje të kyçeve të këmbëve",
+"Frymëmarrje me duart në brinjë",
+"Shtrirje e qafës","Pozicioni i fëmijës – nëse lejohet",
+"Ecje e lehtë","Ulja-ngritje nga karrigia",
+"Shtrirje e ijeve","Relaksim me frymëmarrje"
+]},
+hiking:{
+name:"Hiking",icon:"🥾",
+items:[
+"Ecje e lehtë në vend","Ngritje në gishta","Ngritje e gishtave të këmbës",
+"Ulja-ngritje nga karrigia","Hapa anash","Balancë në një këmbë",
+"Ecje thembër-gisht","Step-up i ulët","Shtrirje e pulpës",
+"Shtrirje e kofshës së pasme","Ngritje anësore e këmbës",
+"Lëvizje të kyçeve","Ecje në terren të rrafshët",
+"Qëndrim gjysmë-tandem","Ngritje gjuri ulur",
+"Shtrëngim i barkut","Ecje në pjerrësi të lehtë",
+"Hap prapa i kontrolluar","Shtrirje e ijeve",
+"Ngritje të kontrolluara të gjurit",
+"Ecje me çantë të lehtë","Ulja e kontrolluar në karrige",
+"Lëvizje anësore të kyçit","Ftohje me ecje","Relaksim i këmbëve"
+]},
+skiing:{
+name:"Skijimi",icon:"🎿",
+items:[
+"Qëndrim atletik","Ulja e vogël","Balancë në një këmbë",
+"Ngritje në gishta","Hapa anash","Qëndrim gjysmë-ulur në mur",
+"Hap përpara dhe kthim","Hap prapa dhe kthim",
+"Lëvizje anësore e peshës","Ngritje gjuri",
+"Shtrëngim i barkut","Bird-dog i modifikuar",
+"Ecje në vend","Shtrirje e pulpës",
+"Shtrirje e kofshës së pasme","Balancë gjysmë-tandem",
+"Ulja-ngritje nga karrigia","Rrotullim i lehtë i trungut",
+"Ngritje anësore e këmbës","Shtrirje e ijeve",
+"Ecje me hapa të vegjël","Ulja e cekët anash",
+"Lëvizje të kyçeve","Ftohje me ecje","Frymëmarrje dhe relaksim"
+]},
+skating:{
+name:"Patinazh në akull",icon:"⛸️",
+items:[
+"Qëndrim i patinatorit","Balancë në një këmbë","Hapa anash",
+"Zhvendosje e peshës","Ecje me hapa të vegjël",
+"Mini-squat","Ngritje në gishta","Ngritje të gishtave",
+"Qëndrim gjysmë-tandem","Ecje thembër-gisht",
+"Hap diagonal","Përkulje e kyçeve","Shtrirje e pulpës",
+"Shtrirje e kofshës së pasme","Ngritje gjuri ulur",
+"Simulim i shtytjes anësore","Qëndrim në pozicion të ulët",
+"Hap prapa dhe kthim","Koordinim krahë-këmbë",
+"Rrotullime të shpatullave","Ecje në vijë",
+"Balancë me prekje muri","Ngritje anësore e këmbës",
+"Ftohje me ecje të ngadaltë","Frymëmarrje e qetë"
+]}
+};
+
+let progress = JSON.parse(localStorage.getItem("fitnessProgress") || "{}");
+let currentCategory = "";
+
+function saveProgress(){
+localStorage.setItem("fitnessProgress",JSON.stringify(progress));
+updateProgress();
+}
+
+function updateProgress(){
+let done=Object.values(progress).filter(x=>x==="done").length;
+let skip=Object.values(progress).filter(x=>x==="skip").length;
+document.getElementById("completed").textContent=done;
+document.getElementById("percentage").textContent=Math.round(done/125*100)+"%";
+document.getElementById("progressBar").style.width=(done/125*100)+"%";
+document.getElementById("statDone").textContent=done;
+document.getElementById("statSkip").textContent=skip;
+}
+
+function renderCategories(){
+let container=document.getElementById("categories");
+container.innerHTML="";
+Object.entries(categories).forEach(([id,cat])=>{
+let done=cat.items.filter((_,i)=>progress[id+"-"+i]==="done").length;
+let button=document.createElement("button");
+button.className="category";
+button.innerHTML=`<span>${cat.icon}</span><strong>${cat.name}</strong><small>${done}/25 të përfunduara</small>`;
+button.onclick=()=>openCategory(id);
+container.appendChild(button);
+});
+}
+
+function openCategory(id){
+currentCategory=id;
+document.getElementById("categoryTitle").textContent=
+categories[id].icon+" "+categories[id].name;
+document.getElementById("search").value="";
+document.getElementById("home").classList.add("hidden");
+document.getElementById("statistics").classList.add("hidden");
+document.getElementById("details").classList.remove("hidden");
+renderExercises();
+}
+
+function renderExercises(){
+let cat=categories[currentCategory];
+let query=document.getElementById("search").value.toLowerCase();
+let container=document.getElementById("exerciseList");
+container.innerHTML="";
+
+cat.items.forEach((name,i)=>{
+if(!name.toLowerCase().includes(query))return;
+
+let id=currentCategory+"-"+i;
+let status=progress[id]||"";
+let statusText=status==="done"?"✓ E përfunduar":
+status==="skip"?"Nuk kam mundur ta përfundoj":"Pa shënuar";
+
+let article=document.createElement("article");
+article.className="exercise";
+article.innerHTML=`
+<h3>${i+1}. ${name}</h3>
+<p>Kohëzgjatja: 1–3 minuta. Kryeje ngadalë dhe vetëm brenda kufijve të rehatisë.</p>
+<div class="actions">
+<button class="done" onclick="setStatus('${id}','done')">✓ E përfunduar</button>
+<button class="skip" onclick="setStatus('${id}','skip')">Nuk munda</button>
+<a class="video" target="_blank" href="https://www.youtube.com/results?search_query=${encodeURIComponent(name+" exercise tutorial beginner")}">▶ Video</a>
+</div>
+<div class="status">${statusText}</div>`;
+container.appendChild(article);
+});
+}
+
+function setStatus(id,value){
+progress[id]=value;
+saveProgress();
+renderExercises();
+renderCategories();
+}
+
+function goHome(){
+document.getElementById("details").classList.add("hidden");
+document.getElementById("statistics").classList.add("hidden");
+document.getElementById("home").classList.remove("hidden");
+renderCategories();
+}
+
+function showStats(){
+document.getElementById("home").classList.add("hidden");
+document.getElementById("details").classList.add("hidden");
+document.getElementById("statistics").classList.remove("hidden");
+document.getElementById("notes").value=localStorage.getItem("fitnessNotes")||"";
+updateProgress();
+}
+
+function saveNotes(){
+localStorage.setItem("fitnessNotes",document.getElementById("notes").value);
+alert("Shënimet u ruajtën!");
+}
+
+renderCategories();
+updateProgress();
+
+</script>
+</body>
+</html>
